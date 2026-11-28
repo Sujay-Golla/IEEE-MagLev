@@ -24,6 +24,7 @@ dev = ["pytest>=8", "nbformat>=5", "nbconvert>=7", "ipykernel>=6"]
 maglev-design = "maglev_sim.cli:design_main"
 maglev-sweep = "maglev_sim.cli:sweep_main"
 maglev-sim = "maglev_sim.cli:simulate_main"
+maglev-optimize = "maglev_sim.cli:optimize_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

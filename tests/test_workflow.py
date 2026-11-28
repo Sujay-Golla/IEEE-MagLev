@@ -19,7 +19,7 @@ def quick():
     return build_system(load_config(QUICK))
 
 
-@pytest.mark.parametrize("path", sorted((ROOT / "configs").rglob("*.yaml")))
+@pytest.mark.parametrize("path", sorted(p for p in (ROOT / "configs").rglob("*.yaml") if "optimize" not in p.parts))
 def test_all_configs_load_and_build(path):
     s = build_system(load_config(path))
     assert s.n_coils > 0 and s.mover.mass > 0

@@ -144,6 +144,8 @@ class System:
             dmin = dd[dd > 0].min()
             o = self.coil.outline
             span = 2 * o["r_out"] if o["shape"] == "circle" else min(o["outer"])
+            if self.grid.coil_yaw is not None:  # rotated coils: compare the narrow side
+                span = min(span, min(o.get("outer", (span, span))))
             if span > dmin + 1e-9:
                 warn.append(
                     f"WARNING: coils overlap (coil is {span*1e3:.1f} mm wide, spacing {dmin*1e3:.1f} mm) "
@@ -164,6 +166,17 @@ def build_system(cfg: dict | None = None) -> System:
     grid = build_grid(layout, int(cfg["grid"]["rows"]), int(cfg["grid"]["cols"]))
     # place every coil's segments in the table frame
     offs = np.column_stack([grid.coil_xy, np.zeros(grid.n_coils)])
-    seg_mid = coil.seg_mid[None, :, :] + offs[:, None, :]
-    seg_dl = np.broadcast_to(coil.seg_dl, (grid.n_coils,) + coil.seg_dl.shape).copy()
+    if grid.coil_yaw is None:
+        seg_mid = coil.seg_mid[None, :, :] + offs[:, None, :]
+        seg_dl = np.broadcast_to(coil.seg_dl, (grid.n_coils,) + coil.seg_dl.shape).copy()
+    else:  # coils turned about their own axis (e.g. herringbone)
+        c, s = np.cos(grid.coil_yaw)[:, None], np.sin(grid.coil_yaw)[:, None]
+
+        def turn(v):
+            out = np.repeat(v[None], grid.n_coils, axis=0)
+            out[..., 0], out[..., 1] = c * v[:, 0] - s * v[:, 1], s * v[:, 0] + c * v[:, 1]
+            return out
+
+        seg_mid = turn(coil.seg_mid) + offs[:, None, :]
+        seg_dl = turn(coil.seg_dl)
     return System(cfg, mover, coil, grid, seg_mid, seg_dl)

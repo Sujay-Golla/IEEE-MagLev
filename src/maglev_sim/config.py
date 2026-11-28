@@ -61,6 +61,13 @@ DEFAULTS: dict[str, Any] = {
         # measured from the mover centre (Jansen 2008 style commutation).
         "fade_inner_mm": 40.0,
         "fade_outer_mm": 70.0,
+        # "radial": fade by distance from the mover centre (above).
+        # "footprint": fade a coil as any part of it nears the edge of the magnet
+        # array (Jansen 2008, for large movers): full weight while the whole coil is
+        # at least footprint_margin_mm inside the array edge, off footprint_fade_mm later.
+        "mode": "radial",
+        "footprint_margin_mm": 0.0,
+        "footprint_fade_mm": 10.0,
         "hysteresis_mm": 5.0,  # ownership switches only this far past a tile edge
         "link_delay_steps": 1,  # control steps before a neighbour applies currents it was sent
     },
@@ -69,6 +76,18 @@ DEFAULTS: dict[str, Any] = {
         "bandwidth_Hz": [8.0, 8.0, 12.0],  # x, y, z closed-loop natural frequency
         "damping": 0.8,
         "velocity_filter_Hz": 150.0,
+    },
+    "cost": {
+        # Rough part prices for the budget check (USD). GUESSES - replace with real quotes.
+        "tiles_in_table": 9,  # the demo table is 3x3, whatever grid you analyse
+        "magnet_usd_per_g": 0.15,  # small NdFeB from hobby suppliers
+        "copper_usd_per_kg": 35.0,  # enamelled magnet wire, small spools
+        "per_coil_usd": 1.0,  # half an H-bridge + current sense + connector
+        "per_tile_usd": 12.0,  # MCU, PCB share, Hall sensors, link connectors
+        "psu_usd_per_W": 0.15,  # supply sized for 1.5x the worst hover power
+        # Extra cost per tile for the cooling that gives thermal.h_conv_W_m2K (keys = h).
+        # 12 still air, 25 aluminium heat-spreader plate, 40 small fan. Measure h on the bench!
+        "cooling_usd_per_tile": {12: 0.0, 25: 4.0, 40: 8.0},
     },
     "tolerances": {
         # Assumed build tolerances (+/- limits). Missing ones use the defaults in

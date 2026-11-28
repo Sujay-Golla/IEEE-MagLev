@@ -25,8 +25,22 @@ def fade_weights(coil_xy: np.ndarray, mover_xy, inner: float, outer: float) -> n
     return 0.5 * (1 + np.cos(np.pi * t))
 
 
+def footprint_weights(system, mover_xy, margin: float, fade: float) -> np.ndarray:
+    """Jansen 2008 window: 1 while the whole coil lies ``margin`` inside the magnet
+    array's edge, smooth cosine ramp to 0 when it pokes ``fade`` further out.
+    Uses the coil's actual (rotated) conductor positions, so long coils switch off
+    earlier than short ones - as the paper recommends. Mover yaw is ignored."""
+    fx, fy = system.mover.footprint
+    pts = system.seg_mid[..., :2] - np.asarray(mover_xy)[:2]  # (C, S, 2)
+    over = np.maximum(np.abs(pts[..., 0]) - (fx / 2 - margin), np.abs(pts[..., 1]) - (fy / 2 - margin)).max(1)
+    t = np.clip(over / max(fade, 1e-9), 0.0, 1.0)
+    return 0.5 * (1 + np.cos(np.pi * t))
+
+
 def system_weights(system, mover_xy) -> np.ndarray:
     h = system.cfg["handoff"]
+    if h.get("mode", "radial") == "footprint":
+        return footprint_weights(system, mover_xy, mm(h["footprint_margin_mm"]), mm(h["footprint_fade_mm"]))
     return fade_weights(system.grid.coil_xy, mover_xy, mm(h["fade_inner_mm"]), mm(h["fade_outer_mm"]))
 
 

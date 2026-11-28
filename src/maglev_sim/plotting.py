@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Circle, Rectangle
+from matplotlib.patches import Circle, Polygon, Rectangle
 from scipy.spatial.transform import Rotation
 
 from .handoff import system_weights
@@ -30,9 +30,15 @@ def plot_layout(system, pose=None, ax=None, show_weights=True, label_coils=False
         ctr = g.tile_center(t) * 1e3
         ax.text(ctr[0], (r + 1) * g.tile_size[1] * 1e3 - 4, f"tile {t}", ha="center", va="top", fontsize=8, color="0.3")
     o = system.coil.outline
+    polys = _coil_polys(o)
     for i, (x, y) in enumerate(g.coil_xy * 1e3):
         face = plt.cm.Oranges(0.15 + 0.75 * w[i])
-        if o["shape"] == "circle":
+        if polys is not None and (g.coil_yaw is not None or o["shape"] == "racetrack"):
+            yaw = 0.0 if g.coil_yaw is None else g.coil_yaw[i]
+            R = np.array([[np.cos(yaw), -np.sin(yaw)], [np.sin(yaw), np.cos(yaw)]])
+            ax.add_patch(Polygon(polys[0] @ R.T * 1e3 + [x, y], fc=face, ec="0.4", lw=0.8))
+            ax.add_patch(Polygon(polys[1] @ R.T * 1e3 + [x, y], fc="white", ec="0.4", lw=0.5))
+        elif o["shape"] == "circle":
             ax.add_patch(Circle((x, y), o["r_out"] * 1e3, fc=face, ec="0.4", lw=0.8))
             ax.add_patch(Circle((x, y), o["r_in"] * 1e3, fc="white", ec="0.4", lw=0.5))
         else:
@@ -50,6 +56,20 @@ def plot_layout(system, pose=None, ax=None, show_weights=True, label_coils=False
     ax.set_ylabel("y [mm]")
     ax.set_title(f"{system.cfg['name']}: coils (orange = active weight), mover (red N-up / blue S-up)")
     return fig
+
+
+def _coil_polys(o):
+    """(outer, inner) outline polygons of one coil in its own frame [m], or None."""
+    if "poly_outer" in o:
+        return o["poly_outer"], o["poly_inner"]
+    if o["shape"] == "rect":
+        box = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]]) / 2
+        return box * o["outer"], box * o["inner"]
+    if o["shape"] == "circle":
+        t = np.linspace(0, 2 * np.pi, 40)
+        u = np.column_stack([np.cos(t), np.sin(t)])
+        return u * o["r_out"], u * o["r_in"]
+    return None
 
 
 def _draw_mover(ax, mover, pose):
@@ -186,4 +206,22 @@ def plot_handoff(df, system=None):
                 a.axvline(c * system.grid.tile_size[0] * 1e3, color="k", ls=":", lw=1)
     axs[0].set_title("Quasi-static handoff along a line (dotted = tile edges)")
     fig.tight_layout()
+    return fig
+
+
+def plot_pareto(df, x: str, y: str, ax=None):
+    """Optimisation study: every design, the ones meeting all requirements, and the trade-off front."""
+    fig, ax = _ax(ax, (7, 5))
+    feas = df["feasible"].astype(bool)
+    ax.scatter(df.loc[~feas, x], df.loc[~feas, y], s=14, c="0.75", label="misses a requirement")
+    ax.scatter(df.loc[feas, x], df.loc[feas, y], s=22, c="tab:blue", label="meets every requirement")
+    front = df[feas & df["pareto"].astype(bool)].sort_values(x)
+    ax.plot(front[x], front[y], "o-", c="tab:red", label="best trade-offs (Pareto front)")
+    for i, (_, r) in enumerate(df[feas].head(5).iterrows(), 1):
+        ax.annotate(f"#{i}", (r[x], r[y]), textcoords="offset points", xytext=(4, 4), fontsize=8)
+    ax.set_xlabel(x)
+    ax.set_ylabel(y)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8)
+    ax.set_title("Design study (#n = rank by objective)")
     return fig

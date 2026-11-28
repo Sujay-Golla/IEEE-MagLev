@@ -5,7 +5,10 @@ measured from the tile's lower-left corner. Tiles are then repeated
 ``grid.rows x grid.cols`` times, edge to edge. Keep the coil spacing across a
 tile edge the same as inside a tile (Jansen 2008) so the mover sees no seam.
 
-Built-in layouts (``tile.layout`` in YAML): square, offset, custom
+A layout may also give each coil a rotation about z (``coil_yaw``, radians),
+e.g. the herringbone pattern of Jansen 2008 where coils point two ways.
+
+Built-in layouts (``tile.layout`` in YAML): square, offset, custom, herringbone
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ class TileLayout:
     coil_xy: np.ndarray  # (n, 2) coil centres from the tile's lower-left corner [m]
     size: tuple[float, float]  # (width, height) of one tile [m]
     name: str = ""
+    coil_yaw: np.ndarray | None = None  # (n,) rotation of each coil about z [rad]; None = all 0
 
 
 @register_layout("square")
@@ -57,10 +61,44 @@ def offset(p: dict) -> TileLayout:
 
 @register_layout("custom")
 def custom(p: dict) -> TileLayout:
-    """Any coil positions you like: ``positions_mm: [[x, y], ...]`` and ``size_mm: [w, h]``."""
+    """Any coil positions you like: ``positions_mm: [[x, y], ...]`` and ``size_mm: [w, h]``.
+    Optional ``yaw_deg: [a0, a1, ...]`` rotates each coil about its axis."""
     pts = np.array(p["positions_mm"], float) * 1e-3
     w, h = p["size_mm"]
-    return TileLayout(pts, (mm(w), mm(h)), "custom")
+    yaw = np.radians(np.array(p["yaw_deg"], float)) if "yaw_deg" in p else None
+    return TileLayout(pts, (mm(w), mm(h)), "custom", yaw)
+
+
+@register_layout("herringbone")
+def herringbone(p: dict) -> TileLayout:
+    """Jansen 2008 herringbone: long coils (length = 3 x width) in two directions, at
+    +/-45 degrees to the table axes. Use with the ``racetrack`` coil (long axis along
+    the coil's local y) and a mover whose magnet rows run along x and y.
+
+    The pattern repeats every ``3*sqrt(2)*cw`` in x and ``sqrt(2)*cw`` in y (two coils
+    per repeat), so a tile is ``cells_x x cells_y`` repeats and tiles join seamlessly.
+    ``coil_width_mm`` (cw) is the spacing of parallel neighbouring coils = coil width.
+    """
+    cw = mm(p.get("coil_width_mm", 23.57))
+    nx, ny = int(p.get("cells_x", 2)), int(p.get("cells_y", 6))
+    px, py = 3 * np.sqrt(2) * cw, np.sqrt(2) * cw
+    # One repeat, in a frame turned 45 deg: coil 'A' long along v at (0.5, 1.5) cw,
+    # coil 'B' long along u at (2.5, 0.5) cw; lattice steps (1, 1) cw and (4, -2) cw.
+    c, s_ = np.cos(np.pi / 4), np.sin(np.pi / 4)
+    rot = np.array([[c, -s_], [s_, c]])
+    base = [(np.array([0.5, 1.5]) * cw, np.pi / 4), (np.array([2.5, 0.5]) * cw, 3 * np.pi / 4)]
+    W, H = nx * px, ny * py
+    pts, yaws = [], []
+    rng = int(np.ceil((W + H) / cw)) + 6
+    for a in range(-rng, rng + 1):
+        for b in range(-rng, rng + 1):
+            for uv, yaw in base:
+                q = rot @ (uv + a * np.array([cw, cw]) + b * np.array([4 * cw, -2 * cw]))
+                if -1e-9 <= q[0] < W - 1e-9 and -1e-9 <= q[1] < H - 1e-9:
+                    pts.append(q)
+                    yaws.append(yaw)
+    order = np.lexsort((np.array(pts)[:, 0], np.array(pts)[:, 1]))
+    return TileLayout(np.array(pts)[order], (W, H), "herringbone", np.array(yaws)[order])
 
 
 def build_layout(tile_cfg: dict) -> TileLayout:
@@ -78,6 +116,7 @@ class Grid:
     coil_xy: np.ndarray  # (C, 2) table coordinates [m]
     coil_tile: np.ndarray  # (C,) tile index = row * cols + col
     tile_size: tuple[float, float]
+    coil_yaw: np.ndarray | None = None  # (C,) per-coil rotation about z [rad]
 
     @property
     def n_coils(self) -> int:
@@ -121,4 +160,5 @@ def build_grid(layout: TileLayout, rows: int, cols: int) -> Grid:
         for c in range(cols):
             xy.append(layout.coil_xy + [c * w, r * h])
             tile.append(np.full(len(layout.coil_xy), r * cols + c))
-    return Grid(layout, rows, cols, np.vstack(xy), np.concatenate(tile), (w, h))
+    yaw = None if layout.coil_yaw is None else np.tile(np.asarray(layout.coil_yaw, float), rows * cols)
+    return Grid(layout, rows, cols, np.vstack(xy), np.concatenate(tile), (w, h), yaw)

@@ -34,3 +34,14 @@ What each part of the simulator assumes, so nobody over-trusts a number.
   coil power from ~6 W to ~48 W in notebook 04, at similar tracking accuracy.
 * **Link latency**: up to ~2 ms of tile-to-tile delay barely changes tracking. At 10 ms the peak
   error grows to 1.4 mm (notebook 05).
+
+## Paper replication: Jansen 2008 (`scripts/replicate_jansen2008.py`)
+
+Config `configs/papers/jansen2008_topology1.yaml`: herringbone layout of racetrack coils turned ±45°,
+11×11-pole Halbach mover (`halbach_2d_pitch`), coils switched off near the array edge
+(`handoff.mode: footprint`). Table II, topology 1 vs. us: mean ohmic loss 50 W vs 49 W (levitation)
+and 278 W vs 247 W (with 10 m/s² acceleration). Our loss spread is wider (24–80 W vs 41–69 W),
+because the paper's edge window is not published. Force ripple is ~10–20× the paper's. A
+21×21-pole "infinite" array test shows that most of the torque ripple comes from array edges, but
+the Fx/Fz ripple comes from higher field harmonics. That suggests the paper's idealised coil model
+differs from our round-ended coils. Losses scale with 1 / copper fill factor (we assume 0.6).

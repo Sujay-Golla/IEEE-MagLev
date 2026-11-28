@@ -50,6 +50,8 @@ class DesignReport:
             f"  lateral acceleration       {s['lateral_accel_g_worst']:.2f} g while hovering",
             f"  condition number           {s['condition_worst']:.1f} (mean {s['condition_mean']:.1f})",
             f"  positions where hover OK   {100*s['hover_ok_fraction']:.0f} %",
+            f"  rough table cost           ${s['cost_usd_table']:.0f} ({s['coils_per_tile']} coils/tile, "
+            f"${s['cost_usd_per_tile']:.0f}/tile, mover magnets ${s['cost_usd_mover']:.0f}; prices in cost: section)",
             "",
             "Verdicts:",
         ]
@@ -157,7 +159,22 @@ def evaluate_design(system, per_tile: int | None = None, gaps_mm=None, progress:
         "condition_mean": float(finite_cond.mean()) if finite_cond.notna().any() else float("inf"),
         "gap_mm": system.gap * 1e3,
     }
+    s.update(table_cost(system, s["hover_power_W_worst"]))
     return DesignReport(s, df, curve, verdicts(s))
+
+
+def table_cost(system, hover_power_w: float) -> dict:
+    """Rough bill of materials for the whole demo table (cost section of the config)."""
+    c = system.cfg["cost"]
+    coils_per_tile = len(system.grid.layout.coil_xy)
+    h = float(system.cfg["thermal"]["h_conv_W_m2K"])
+    cooling = {float(k): float(v) for k, v in c["cooling_usd_per_tile"].items()}
+    per_tile = (c["per_tile_usd"] + cooling.get(h, cooling[min(cooling, key=lambda k: abs(k - h))])
+                + coils_per_tile * (c["per_coil_usd"] + system.coil.copper_mass * c["copper_usd_per_kg"]))
+    mover = system.mover.magnet_mass * 1e3 * c["magnet_usd_per_g"]
+    psu = 1.5 * hover_power_w * c["psu_usd_per_W"]
+    return {"coils_per_tile": coils_per_tile, "cost_usd_per_tile": per_tile, "cost_usd_mover": mover,
+            "cost_usd_table": c["tiles_in_table"] * per_tile + mover + psu}
 
 
 def verdicts(s: dict) -> list[str]:

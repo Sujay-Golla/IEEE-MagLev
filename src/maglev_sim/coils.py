@@ -8,7 +8,7 @@ For the force calculation each coil is cut into ``radial x axial`` thin loops
 per amp is  F = sum( dl x B )  over all pieces, with the turns shared equally
 between the filaments. By Newton's third law the mover feels -F.
 
-Built-in coil types (``coil.type`` in YAML): round, rect
+Built-in coil types (``coil.type`` in YAML): round, rect, racetrack
 """
 
 from __future__ import annotations
@@ -202,6 +202,70 @@ def rect_coil(p: dict, mesh: dict) -> CoilModel:
         window_area=window,
         surface_area=2 * (wo + lo) * h + 2 * (wo * lo - (wo - 2 * t) * (lo - 2 * t)),
         equiv_radius=np.sqrt(wm * lm / np.pi),
+        radial_depth=t,
+        seg_mid=np.vstack(mids),
+        seg_dl=np.vstack(dls),
+        notes=notes,
+    )
+
+
+def stadium(half_w: float, half_straight: float, n_arc: int, n_side: int) -> np.ndarray:
+    """Closed stadium path (long axis along y), counter-clockwise, first point repeated."""
+    r = half_w
+    top = np.column_stack([r * np.cos(np.linspace(0, np.pi, n_arc + 1)), half_straight + r * np.sin(np.linspace(0, np.pi, n_arc + 1))])
+    left = np.column_stack([np.full(n_side + 1, -r), np.linspace(half_straight, -half_straight, n_side + 1)])
+    bot = np.column_stack([r * np.cos(np.linspace(np.pi, 2 * np.pi, n_arc + 1)), -half_straight + r * np.sin(np.linspace(np.pi, 2 * np.pi, n_arc + 1))])
+    right = np.column_stack([np.full(n_side + 1, r), np.linspace(-half_straight, half_straight, n_side + 1)])
+    return np.vstack([top[:-1], left[:-1], bot[:-1], right])
+
+
+@register_coil("racetrack")
+def racetrack_coil(p: dict, mesh: dict) -> CoilModel:
+    """Long coil with straight sides and half-round ends (Jansen 2008 'coil B').
+
+    ``outer_width_mm`` (cw) x ``outer_length_mm`` (cl) outside size, long axis along
+    the coil's local y; ``winding_width_mm`` is the conductor bundle width (cb).
+    Turn it with the layout's per-coil yaw. Mesh ``segments`` = pieces per loop.
+    """
+    wo, lo = mm(p.get("outer_width_mm", 23.57)), mm(p.get("outer_length_mm", 70.71))
+    t = mm(p.get("winding_width_mm", 9.9))
+    h = mm(p.get("height_mm", 7.0))
+    if 2 * t >= wo:
+        raise ValueError("winding_width_mm too large: the coil would have no hole")
+    if lo < wo:
+        raise ValueError("outer_length_mm must be at least outer_width_mm")
+    window = t * h
+    turns, d, notes = _turns_and_wire(p, window)
+    nr, nz, ns = _mesh(mesh)
+    hs = (lo - wo) / 2  # half straight length
+    n_side = max(2, int(round(ns * 2 * hs / (4 * hs + np.pi * wo))))
+    n_arc = max(4, (ns - 2 * n_side) // 2)
+    offsets = (np.arange(nr) + 0.5) * t / nr
+    zs = -h + (np.arange(nz) + 0.5) * h / nz
+    share = turns / (nr * nz)
+    mids, dls = [], []
+    for off in offsets:
+        pts = stadium(wo / 2 - off, hs, n_arc, n_side)
+        mid2 = (pts[1:] + pts[:-1]) / 2
+        dl2 = pts[1:] - pts[:-1]
+        for z in zs:
+            mids.append(np.column_stack([mid2, np.full(len(mid2), z)]))
+            dls.append(np.column_stack([dl2 * share, np.zeros(len(mid2))]))
+    rm = wo / 2 - t / 2  # mean-turn end radius
+    mlt = 4 * hs + 2 * np.pi * rm
+    area_out = 2 * hs * wo + np.pi * (wo / 2) ** 2
+    area_in = 2 * hs * (wo - 2 * t) + np.pi * (wo / 2 - t) ** 2
+    return CoilModel(
+        kind="racetrack",
+        turns=turns,
+        wire_diameter=d,
+        mean_turn_length=mlt,
+        height=h,
+        outline={"shape": "racetrack", "outer": (wo, lo), "inner": (wo - 2 * t, lo - 2 * t),
+                 "poly_outer": stadium(wo / 2, hs, 12, 2), "poly_inner": stadium(wo / 2 - t, hs, 12, 2)},
+        window_area=window,
+        surface_area=(4 * hs + np.pi * wo) * h + 2 * (area_out - area_in),
+        equiv_radius=np.sqrt((area_out + area_in) / 2 / np.pi),
         radial_depth=t,
         seg_mid=np.vstack(mids),
         seg_dl=np.vstack(dls),

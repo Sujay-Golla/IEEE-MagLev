@@ -10,7 +10,7 @@ coil tops (z = 0 in the table frame) and the magnet bottoms, and the rotation is
 about the mover's centre of mass.
 
 Built-in mover types (``mover.type`` in YAML):
-  disk, disk_pair, disk_grid, cube_grid, halbach_1d, halbach_2d
+  disk, disk_pair, disk_grid, cube_grid, halbach_1d, halbach_2d, halbach_2d_pitch
 """
 
 from __future__ import annotations
@@ -284,3 +284,44 @@ def halbach_2d(p: dict) -> Mover:
 
     mags, ratio = _pick_strong_side(build, p.get("strong_side", "bottom"))
     return Mover("halbach_2d", mags, info={"bottom_to_top_field_ratio": ratio})
+
+
+@register_mover("halbach_2d_pitch")
+def halbach_2d_pitch(p: dict) -> Mover:
+    """2D Halbach array described the way Jansen 2008 does it (Table I-III).
+
+    ``poles`` x ``poles`` vertical magnets (``tm`` x ``tm``) on a checkerboard with pole
+    pitch ``pole_pitch_mm`` (tau), N and S alternating along x and y; horizontal
+    magnets (``tau - tm`` x ``tm``) fill the gaps between them; the small corner gaps
+    are empty (Jansen fills them with epoxy - count that in ``extra_mass_g``).
+    ``magnet_ratio`` = tm / tau (Jansen: 0.66 design, 0.68 built). Remanence from
+    ``grade`` or ``br_T``. Magnets are assumed to have mu_r = 1 (Jansen: 1.03).
+    """
+    n = int(p.get("poles", 11))
+    tau = mm(p.get("pole_pitch_mm", 25.0))
+    tm = float(p.get("magnet_ratio", 0.66)) * tau
+    h = mm(p.get("height_mm", 7.1))
+    br = float(p["br_T"]) if "br_T" in p else remanence(p.get("grade", "N38"))
+    side = tau - tm
+
+    def build(sense):
+        mags = []
+        off = (n - 1) / 2
+        for i in range(n):
+            for j in range(n):
+                sign = (-1) ** (i + j)
+                c = np.array([(i - off) * tau, (j - off) * tau, h / 2])
+                mags.append(MagnetSpec("cuboid", (tm, tm, h), c, np.array([0, 0, br * sign], float)))
+                if i < n - 1:  # between (i, j) and (i+1, j): points toward the N-up one
+                    toward = 1 if sign < 0 else -1
+                    mags.append(MagnetSpec("cuboid", (side, tm, h), c + [tau / 2, 0, 0],
+                                           np.array([sense * br * toward, 0, 0], float)))
+                if j < n - 1:
+                    toward = 1 if sign < 0 else -1
+                    mags.append(MagnetSpec("cuboid", (tm, side, h), c + [0, tau / 2, 0],
+                                           np.array([0, sense * br * toward, 0], float)))
+        return mags
+
+    mags, ratio = _pick_strong_side(build, p.get("strong_side", "bottom"))
+    return Mover("halbach_2d_pitch", mags, info={"bottom_to_top_field_ratio": ratio, "pole_pitch": tau,
+                                                 "magnet_size": tm, "poles": n})

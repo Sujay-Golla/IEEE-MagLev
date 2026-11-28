@@ -37,6 +37,7 @@ HEADLINE = [
     "coil_turns",
     "coil_resistance_ohm",
     "continuous_current_A",
+    "cost_usd_table",
 ]
 
 

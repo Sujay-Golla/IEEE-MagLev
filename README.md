@@ -13,6 +13,8 @@ the numbers that decide whether it can work. No electromagnetics background need
 | Does closed-loop control work, and with what sensor noise? | `scripts/run_simulation.py`, notebook 04 |
 | Is handing the mover between tiles seamless? What link delay is OK? | notebook 05 |
 | **How precisely must we build it? Which errors matter most?** | `run_design.py --tolerances`, notebook 06 |
+| **Which design should we build?** (search + requirements + cost) | `scripts/run_optimize.py`, `docs/design_selection_plan.md` |
+| Does the toolkit reproduce the papers in our lit review? | `scripts/replicate_*.py`, `docs/validation.md` |
 
 ## 5-minute quickstart
 
@@ -73,28 +75,37 @@ For a guided start, open `notebooks/01_tour.ipynb` in VS Code or Jupyter (`jupyt
 | `python scripts/run_design.py CFG --tolerances` | + tolerance sensitivity, required tolerances, Monte Carlo yield | +2–5 min |
 | `python scripts/run_sweep.py CFG --vary path=values` | report for every combination | ~5 s per design |
 | `python scripts/run_simulation.py CFG --start 50,50 --to 150,50` | closed-loop move across tiles | ~15 s per simulated second |
-| `python -m pytest` | physics and workflow checks | ~1 min |
+| `python scripts/run_simulation.py CFG --to-tile 8` | move tile to tile along a route found by the tiles themselves | ~15 s per simulated second |
+| `python scripts/run_optimize.py configs/optimize/final_design.yaml --workers 4 --verify 3` | search designs against the project requirements, rank, show cost vs power, save the best as configs | ~10 min |
+| `python scripts/replicate_<paper>.py` | reproduce a lit-review paper (jansen2008, berkelman2013, kuijpers2023, kruhn2010) | 30 s – 15 min |
+| `python -m pytest` | physics and workflow checks | ~3 min |
 
 ## What's inside
 
 ```
-configs/            baseline.yaml (shared starting point) + examples/ (literature-inspired variants)
+configs/            baseline.yaml (shared starting point), examples/ (literature-inspired variants),
+                    papers/ (exact lit-review hardware), optimize/ (design studies)
 src/maglev_sim/
   config.py         YAML loading, defaults, typo checking
-  magnets.py        mover builders: disk, disk_pair, disk_grid, cube_grid, halbach_1d, halbach_2d
-  coils.py          coil builders: round, rect (turns, resistance, inductance, fill factor)
-  layouts.py        coil layouts per tile (square, offset, custom) and the tile grid
+  magnets.py        mover builders: disk, disk_pair, disk_grid, cube_grid, halbach_1d, halbach_2d,
+                    halbach_2d_pitch (Jansen-style, by pole pitch)
+  coils.py          coil builders: round, rect, racetrack (turns, resistance, inductance, fill factor)
+  layouts.py        coil layouts per tile (square, offset, custom, herringbone) and the tile grid;
+                    coils can be turned individually (coil_yaw)
+  harmonic.py       field models for big Halbach movers: field grid + first-harmonic model
   system.py         builds a design; computes K (force/torque per amp per coil) exactly
   forcemap.py       fast K for simulations (mover field sampled on a grid)
   allocation.py     wanted force -> least-power coil currents; condition number; max force
   thermal.py        coil heating
-  metrics.py        the standard design report and verdicts
+  metrics.py        the standard design report, verdicts and a rough table cost
   tolerance.py      as-built errors -> impact, required tolerances, Monte Carlo yield
   handoff.py        smooth coil fade-in/out between tiles
   tiles.py          per-tile ownership and delayed neighbour links (decentralised control)
   control.py        PD controller and smooth trajectories
   dynamics.py       closed-loop time simulation (digital-twin starting point)
   sweep.py          parameter sweeps
+  optimize.py       design studies: sampling, requirements, ranking, trade-off (Pareto) front
+  routing.py        tile-to-tile routing by neighbour messages only (Kruhn 2010)
   plotting.py       all figures
 notebooks/          01 tour → 06 tolerances (generated from tools/make_notebooks.py)
 docs/               CONTRIBUTING (adding your own parts), validation, tolerances, models & limits
