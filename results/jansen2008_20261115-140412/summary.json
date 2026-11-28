@@ -1,0 +1,37 @@
+{
+  "ours": {
+    "active coils": "16-24 (weight > 0.5)",
+    "levitated mass (kg)": 7.95,
+    "lev: ohmic loss mean (W)": 75.83734232707002,
+    "lev: ohmic loss min (W)": 39.815486539641746,
+    "lev: ohmic loss max (W)": 146.650175098869,
+    "lev: Fx rms ripple (N)": 0.918447249035364,
+    "lev: Fy rms ripple (N)": 0.12845711074855104,
+    "lev: Fz rms ripple (N)": 0.9785006880380425,
+    "lev: Tx rms ripple (Nm)": 0.011297286941262327,
+    "lev: Ty rms ripple (Nm)": 0.02129951584200604,
+    "lev: Tz rms ripple (Nm)": 0.010886686919238074,
+    "acc: ohmic loss mean (W)": 390.7401830768105,
+    "acc: ohmic loss min (W)": 230.94195135344998,
+    "acc: ohmic loss max (W)": 776.826434239464,
+    "acc: Fx rms ripple (N)": 1.6846593537000183,
+    "acc: Fy rms ripple (N)": 0.45503009879360534,
+    "acc: Fz rms ripple (N)": 1.805328628475658,
+    "acc: Tx rms ripple (Nm)": 0.037224519194769434,
+    "acc: Ty rms ripple (Nm)": 0.04999353013490169,
+    "acc: Tz rms ripple (Nm)": 0.03197072588894647
+  },
+  "extra": {
+    "coil resistance (ohm, 20 C)": 2.5364271319611613,
+    "turns": 211,
+    "fill factor (assumed)": 0.5978319353422135,
+    "first harmonic share of field": 0.9679099370191284,
+    "peak Bz at coil top (T)": 0.8123095305586239,
+    "lev: mean loss with perfect model (W)": 73.979730778859,
+    "acc: mean loss with perfect model (W)": 385.56767419823774,
+    "lev: mean force error, mean over positions (N) Fz": 0.598472977972105,
+    "acc: peak coil current (A)": 10.266035148139725,
+    "coils with any weight": "24-24",
+    "coils fully on": "15-22"
+  }
+}

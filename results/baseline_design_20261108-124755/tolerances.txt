@@ -1,0 +1,34 @@
+=== Tolerance report ===
+Thresholds (p95 over random builds): force_error_pct <= 10, lateral_accel_g <= 0.1, torque_error_pct <= 10, current_increase_pct <= 15, lift_margin_loss_pct <= 15
+
+Impact of each tolerance alone, at its assumed value (worst first;
+worst_vs_threshold > 1 means it breaks a threshold on its own):
+         tolerance   assumed  force_error_pct  lateral_accel_g  torque_error_pct  current_increase_pct  lift_margin_loss_pct  worst_vs_threshold
+    tile_offset_mm +/-0.5 mm             7.41           0.0858              2.55                  52.4                  11.9                3.49
+  coil_position_mm +/-0.3 mm             4.13           0.0381              1.28                  22.9                  3.94                1.53
+            gap_mm +/-0.5 mm             14.4         4.42e-16          7.19e-14                     0                     0                1.44
+magnet_position_mm +/-0.2 mm             2.99           0.0264              0.93                  15.4                  3.13                1.03
+    mover_tilt_deg  +/-1 deg             0.57           0.0847              4.25                     0                     0               0.847
+    coil_height_mm +/-0.3 mm             5.33           0.0385              1.51                  9.38                  4.65               0.625
+  sensor_offset_mm +/-0.3 mm            0.261           0.0516               2.6                     0                     0               0.516
+  magnet_angle_deg  +/-2 deg              1.9           0.0183             0.607                  7.71                  1.48               0.514
+     magnet_br_pct    +/-3 %             2.71           0.0227             0.756                  6.65                  2.43               0.443
+    coil_turns_pct    +/-2 %             1.24          0.00937             0.413                  2.27                  1.19               0.151
+
+Required tolerances (largest value keeping every impact under its threshold):
+         tolerance unit  assumed  max_allowed  max_allowed_is_lower_bound             limited_by    status
+     magnet_br_pct    %        3         5.96                       False   current_increase_pct        OK
+magnet_position_mm   mm      0.2        0.194                       False   current_increase_pct TOO LOOSE
+  magnet_angle_deg  deg        2         3.48                       False   current_increase_pct        OK
+  coil_position_mm   mm      0.3        0.204                       False   current_increase_pct TOO LOOSE
+    coil_height_mm   mm      0.3        0.545                       False   current_increase_pct        OK
+    coil_turns_pct    %        2            8                        True (none in tested range)        OK
+    tile_offset_mm   mm      0.5        0.156                       False   current_increase_pct TOO LOOSE
+            gap_mm   mm      0.5        0.353                       False        force_error_pct TOO LOOSE
+    mover_tilt_deg  deg        1         1.18                       False        lateral_accel_g        OK
+  sensor_offset_mm   mm      0.3        0.585                       False        lateral_accel_g        OK
+
+All assumed tolerances together: 16% of random builds stay within every threshold.
+
+Errors here are disturbances the feedback controller must reject. Calibrating the
+real table (measuring K) removes most static errors. See docs/tolerances.md.

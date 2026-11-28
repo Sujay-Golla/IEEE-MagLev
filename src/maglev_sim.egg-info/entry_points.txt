@@ -1,0 +1,4 @@
+[console_scripts]
+maglev-design = maglev_sim.cli:design_main
+maglev-sim = maglev_sim.cli:simulate_main
+maglev-sweep = maglev_sim.cli:sweep_main

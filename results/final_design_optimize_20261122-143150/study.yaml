@@ -1,0 +1,53 @@
+name: final_design
+base: ../baseline.yaml
+samples: 48
+refine_rounds: 2
+per_tile: 3
+seed: 0
+objective: hover_power_W_mean
+pareto:
+- hover_power_W_mean
+- cost_usd_table
+constraints:
+  hover_ok_fraction: '>= 1.0'
+  lift_margin_worst: '>= 1.5'
+  hover_coil_temp_C_worst: <= 80
+  lateral_accel_g_worst: '>= 0.1'
+  condition_worst: <= 150
+  cost_usd_table: <= 500
+space:
+  mover.params.size_mm:
+  - 6
+  - 12
+  mover.params.pitch_mm:
+    ratio_of: mover.params.size_mm
+    range:
+    - 1.0
+    - 2.2
+  tile.params.n:
+    int:
+    - 3
+    - 5
+  tile.params.pitch_mm:
+  - 20
+  - 33
+  coil.params.outer_diameter_mm:
+    ratio_of: tile.params.pitch_mm
+    range:
+    - 0.7
+    - 0.98
+  coil.params.height_mm:
+  - 6
+  - 16
+  coil.params.awg:
+    int:
+    - 24
+    - 30
+  operating.gap_mm:
+  - 2
+  - 5
+  thermal.h_conv_W_m2K:
+    choice:
+    - 12
+    - 25
+    - 40

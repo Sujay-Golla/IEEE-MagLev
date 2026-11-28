@@ -1,0 +1,34 @@
+=== Design report: baseline ===
+Design 'baseline'
+  Mover : cube_grid: 16 magnets, footprint 56 x 56 mm, height 8.0 mm, mass 61.4 g (magnets 61.4 g)
+  Coil  : round coil: 486 turns of 0.405 mm wire, R = 2.96 ohm, L = 1.59 mH, tau = 0.54 ms, fill factor 0.55, copper 26 g
+  Tiles : 2 x 2 tiles of 100 x 100 mm, 16 coils/tile (square), 64 coils total, table 200 x 200 mm
+  Gap   : 3.0 mm, usable current 3.00 A/coil
+  Note  : turns set automatically from fill factor 0.55: 486
+
+Key numbers (worst case over sampled positions at the operating gap):
+  mover mass                 61.4 g   (weight 0.603 N)
+  hover current, max coil    2.13 A  (usable limit 3.00 A, continuous thermal limit 0.64 A)
+  hover power, total         90.73 W  (mean 19.57 W)
+  hottest coil at hover      400 C  (limit 100 C, heats up in ~463 s)
+  lift margin                2.51 x weight (mean 6.00)
+  lateral acceleration       2.23 g while hovering
+  condition number           82.0 (mean 26.9)
+  positions where hover OK   100 %
+
+Verdicts:
+  [OK]   Can hover everywhere sampled within the current limit.
+  [OK]   Lift margin 2.5x at the weakest spot leaves room for control and payload.
+  [FAIL] Coils overheat while hovering (400 C > 100 C). Add cooling (thermal.h_conv_W_m2K), bigger coils or a lighter mover.
+  [WARN] Condition number up to 82: some directions need far more current than others.
+
+Lift vs gap at table centre:
+ gap_mm  max_lift_N  lift_margin  hover_current_A  hover_power_W
+      2        4.82            8            0.472           2.65
+      4        3.18         5.28            0.806           7.94
+      6        2.06         3.42             1.32           22.5
+      8        1.31         2.18             2.07           60.6
+     10       0.895         1.48                3            154
+     12       0.624         1.04                3            370
+     15       0.365        0.606              NaN            NaN
+     20       0.152        0.251              NaN            NaN

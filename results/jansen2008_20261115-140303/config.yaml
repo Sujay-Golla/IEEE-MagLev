@@ -1,0 +1,89 @@
+name: jansen2008_topology1
+description: Jansen 2008 topology 1 - herringbone racetrack coils under an 11x11-pole
+  Halbach array
+mover:
+  type: halbach_2d_pitch
+  params:
+    poles: 11
+    pole_pitch_mm: 25.0
+    magnet_ratio: 0.66
+    height_mm: 7.1
+    br_T: 1.24
+  extra_mass_g: 4553
+coil:
+  type: racetrack
+  params:
+    outer_width_mm: 23.57
+    outer_length_mm: 70.711
+    winding_width_mm: 9.9
+    height_mm: 7.0
+    wire_diameter_mm: 0.5
+    fill_factor: 0.6
+    turns: auto
+  mesh:
+    radial: 2
+    axial: 2
+    segments: 64
+tile:
+  layout: herringbone
+  params:
+    coil_width_mm: 23.57
+    cells_x: 5
+    cells_y: 15
+grid:
+  rows: 1
+  cols: 1
+electrical:
+  max_current_A: 1000.0
+  supply_voltage_V: 1000000.0
+thermal:
+  ambient_C: 25.0
+  h_conv_W_m2K: 12.0
+  max_coil_temp_C: 100.0
+operating:
+  gap_mm: 1.0
+  control_axes:
+  - fx
+  - fy
+  - fz
+  - tx
+  - ty
+  - tz
+analysis:
+  xy_samples: 7
+  cutoff_mm: 260
+  gaps_mm:
+  - 2
+  - 4
+  - 6
+  - 8
+  - 10
+  - 12
+  - 15
+  - 20
+handoff:
+  fade_inner_mm: 40.0
+  fade_outer_mm: 70.0
+  mode: footprint
+  footprint_margin_mm: 0.0
+  footprint_fade_mm: 12.0
+  hysteresis_mm: 5.0
+  link_delay_steps: 1
+control:
+  rate_Hz: 1000.0
+  bandwidth_Hz:
+  - 8.0
+  - 8.0
+  - 12.0
+  damping: 0.8
+  velocity_filter_Hz: 150.0
+tolerances:
+  values: {}
+  thresholds: {}
+  trials: 20
+simulation:
+  duration_s: 1.0
+  sensor_noise_mm: 0.02
+  driver_time_constant_ms: 0.2
+  substeps: 10
+  seed: 0

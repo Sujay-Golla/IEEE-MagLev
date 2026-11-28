@@ -1,0 +1,11 @@
+tolerance,description,unit,assumed,max_allowed,max_allowed_is_lower_bound,limited_by,status
+magnet_br_pct,"Magnet strength spread (Br), per magnet",%,3.0,5.960213987005211,False,current_increase_pct,OK
+magnet_position_mm,"Magnet placement error in the mover, per magnet",mm,0.2,0.19366692377401706,False,current_increase_pct,TOO LOOSE
+magnet_angle_deg,"Magnetisation direction error, per magnet",deg,2.0,3.476594848150286,False,current_increase_pct,OK
+coil_position_mm,"Coil placement error in X/Y, per coil",mm,0.3,0.20403838574126018,False,current_increase_pct,TOO LOOSE
+coil_height_mm,"Coil height error (top face not flush), per coil",mm,0.3,0.5448094152049433,False,current_increase_pct,OK
+coil_turns_pct,"Turn-count error, per coil",%,2.0,8.0,True,(none in tested range),OK
+tile_offset_mm,"Whole-tile misalignment, per tile",mm,0.5,0.1555840668039702,False,current_increase_pct,TOO LOOSE
+gap_mm,Mover height error vs. assumed gap,mm,0.5,0.3525667599741601,False,force_error_pct,TOO LOOSE
+mover_tilt_deg,Mover tilt (roll/pitch) the tilt control allows,deg,1.0,1.1791920809217769,False,lateral_accel_g,OK
+sensor_offset_mm,Position-sensor bias in X/Y,mm,0.3,0.5845422839598018,False,lateral_accel_g,OK

@@ -1,0 +1,8 @@
+Study final_design.yaml: 96 designs, 1 meet every requirement.
+
+Best 1 by hover_power_W_mean (pareto = no other design is better on all of ['hover_power_W_mean', 'cost_usd_table']):
+ mover.params.size_mm  mover.params.pitch_mm  tile.params.n  tile.params.pitch_mm  coil.params.outer_diameter_mm  coil.params.height_mm  coil.params.awg  operating.gap_mm  thermal.h_conv_W_m2K  hover_power_W_mean  cost_usd_table  hover_ok_fraction  lift_margin_worst  hover_coil_temp_C_worst  lateral_accel_g_worst  condition_worst  pareto
+                 8.37                   16.9              4                  27.3                           25.3                   7.96               25              2.54                    25                2.91             395                  1                3.1                     77.9                   1.35              119    True
+
+Closed-loop check (hover, then move across a tile edge):
+  candidate1: tracking error: rms 0.151 mm, max 0.376 mm | peak coil current 3.00 A | mean power 12.5 W | saturated steps 37 | handoffs 1 | link messages 351 | touched down: False

@@ -1,0 +1,114 @@
+name: final_design_candidate1
+description: '4x4 checkerboard of 8 mm cube magnets over 2x2 tiles of 4x4 round air-core
+  coils at 25 mm pitch. Chosen as a starting point because it hovers everywhere with
+  ~2.7x lift margin at a 3 mm gap; coil heating is its known weak spot.
+
+  '
+mover:
+  type: cube_grid
+  params:
+    nx: 4
+    ny: 4
+    size_mm: 8.37397285912721
+    pitch_mm: 16.906564749235812
+    grade: N42
+  extra_mass_g: 0
+coil:
+  type: round
+  params:
+    inner_diameter_mm: 5
+    outer_diameter_mm: 25.333115373700338
+    height_mm: 7.958543420394504
+    awg: 25
+    turns: auto
+  mesh:
+    radial: 3
+    axial: 3
+    segments: 32
+tile:
+  layout: square
+  params:
+    n: 4
+    pitch_mm: 27.29196096640931
+grid:
+  rows: 2
+  cols: 2
+electrical:
+  max_current_A: 3.0
+  supply_voltage_V: 24
+thermal:
+  ambient_C: 25
+  h_conv_W_m2K: 25
+  max_coil_temp_C: 100
+operating:
+  gap_mm: 2.5431883813581244
+  control_axes:
+  - fx
+  - fy
+  - fz
+  - tx
+  - ty
+analysis:
+  xy_samples: 7
+  cutoff_mm: 60
+  gaps_mm:
+  - 2
+  - 4
+  - 6
+  - 8
+  - 10
+  - 12
+  - 15
+  - 20
+handoff:
+  fade_inner_mm: 30
+  fade_outer_mm: 55
+  mode: radial
+  footprint_margin_mm: 0.0
+  footprint_fade_mm: 10.0
+  hysteresis_mm: 5
+  link_delay_steps: 1
+control:
+  rate_Hz: 1000
+  bandwidth_Hz:
+  - 8
+  - 8
+  - 12
+  damping: 0.8
+  velocity_filter_Hz: 150.0
+cost:
+  tiles_in_table: 9
+  magnet_usd_per_g: 0.15
+  copper_usd_per_kg: 35.0
+  per_coil_usd: 1.0
+  per_tile_usd: 12.0
+  psu_usd_per_W: 0.15
+  cooling_usd_per_tile:
+    12: 0.0
+    25: 4.0
+    40: 8.0
+tolerances:
+  values:
+    magnet_br_pct: 3
+    magnet_position_mm: 0.2
+    magnet_angle_deg: 2
+    coil_position_mm: 0.3
+    coil_height_mm: 0.3
+    coil_turns_pct: 2
+    tile_offset_mm: 0.5
+    gap_mm: 0.5
+    mover_tilt_deg: 1
+    sensor_offset_mm: 0.3
+  thresholds:
+    force_error_pct: 10
+    lateral_accel_g: 0.1
+    torque_error_pct: 10
+    current_increase_pct: 15
+    lift_margin_loss_pct: 15
+  trials: 12
+simulation:
+  duration_s: 1.0
+  sensor_noise_mm: 0.02
+  driver_time_constant_ms: 0.2
+  substeps: 10
+  seed: 0

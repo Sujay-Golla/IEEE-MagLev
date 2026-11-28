@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: maglev-sim
+Version: 0.1.0
+Summary: Simulation backbone for the 2D MagLev Tile project: coil/magnet design, force maps, current allocation, control and tile handoff.
+Requires-Python: >=3.10
+Requires-Dist: magpylib>=5.1
+Requires-Dist: numpy>=1.26
+Requires-Dist: scipy>=1.11
+Requires-Dist: matplotlib>=3.8
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: pandas>=2.0
+Requires-Dist: tqdm>=4.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: nbformat>=5; extra == "dev"
+Requires-Dist: nbconvert>=7; extra == "dev"
+Requires-Dist: ipykernel>=6; extra == "dev"

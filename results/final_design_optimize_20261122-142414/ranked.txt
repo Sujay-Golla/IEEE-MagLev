@@ -1,0 +1,9 @@
+Study final_design.yaml: 24 designs, 0 meet every requirement.
+
+No design met every requirement. Closest misses:
+ mover.params.size_mm  mover.params.pitch_mm  tile.params.n  tile.params.pitch_mm  coil.params.outer_diameter_mm  coil.params.height_mm  coil.params.awg  operating.gap_mm  thermal.h_conv_W_m2K  miss_score                                                                violations
+                 7.17                   13.8              4                  23.4                           18.4                   10.4               24              2.04                    40       0.124                                    hover_coil_temp_C_worst 89.9 not <= 80
+                 7.81                   13.4              4                  22.8                             17                   11.5               24              2.25                    40        1.88 lift_margin_worst 1.08 not >= 1.5 | hover_coil_temp_C_worst 208 not <= 80
+                 6.85                   12.7              3                  22.5                           20.7                   9.28               29              4.45                    40        2.64                                     hover_coil_temp_C_worst 291 not <= 80
+                 6.59                   14.2              3                  24.5                           21.8                   10.8               28              4.64                    25        3.32    hover_coil_temp_C_worst 330 not <= 80 | condition_worst 178 not <= 150
+                 7.18                   14.3              3                  24.1                           20.9                   10.5               30              4.65                    25           4                                     hover_coil_temp_C_worst 400 not <= 80

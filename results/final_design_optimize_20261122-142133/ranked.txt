@@ -1,0 +1,8 @@
+Study final_design.yaml: 20 designs, 0 meet every requirement.
+
+No design met every requirement. Closest misses:
+  hover_coil_temp_C_worst 400 not <= 80
+  hover_coil_temp_C_worst 400 not <= 80
+  lift_margin_worst 1.19 not >= 1.5 | hover_coil_temp_C_worst 400 not <= 80
+  hover_coil_temp_C_worst 400 not <= 80 | cost_usd_table 631 not <= 500
+  lift_margin_worst 1.45 not >= 1.5 | hover_coil_temp_C_worst 400 not <= 80

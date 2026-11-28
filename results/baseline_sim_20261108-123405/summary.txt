@@ -1,0 +1,1 @@
+tracking error: rms 0.136 mm, max 0.342 mm | peak coil current 1.88 A | mean power 6.9 W | saturated steps 0 | handoffs 1 | link messages 419 | touched down: False

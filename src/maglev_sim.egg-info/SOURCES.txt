@@ -1,0 +1,14 @@
+pyproject.toml
+src/maglev_sim/coils.py
+src/maglev_sim/config.py
+src/maglev_sim/layouts.py
+src/maglev_sim/magnets.py
+src/maglev_sim/materials.py
+src/maglev_sim/registry.py
+src/maglev_sim/system.py
+src/maglev_sim.egg-info/PKG-INFO
+src/maglev_sim.egg-info/SOURCES.txt
+src/maglev_sim.egg-info/dependency_links.txt
+src/maglev_sim.egg-info/entry_points.txt
+src/maglev_sim.egg-info/requires.txt
+src/maglev_sim.egg-info/top_level.txt
