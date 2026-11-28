@@ -5,13 +5,19 @@
 - `part3/` is a continuation of part2 with the addition of translations of the platform in the x y directions
 
 ## results
+- part 1: simulation (magpylib) works and shows that using a staggered magnet configuration can hover a platform over it (instantaniously)
+- part 2: the platform remains stable after <!-- TODO -->
+- part 3: <!-- TODO -->
 
 ## usage
 ```sh
+# clone this repository
 git clone https://github.com/Sujay-Golla/IEEE-MagLev.git
 
+# switch to this branch
 git checkout jim
 
+# navigate to simulation dir
 cd part1 # or another part
 
 # RUNNING A SIMULATION

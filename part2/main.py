@@ -5,7 +5,7 @@ import numpy as np
 # SIMULATION CONFIG
 ITERATIONS = 50 # num of sim iterations ()
 MESHING = 100
-DT = 0.001  # 1 ms time step
+DT = 0.1  # 1 ms time step
 g = 9.81
 
 # COIL CONFIG
